@@ -1,0 +1,346 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Kids 10-Level Game</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #8be7ff 0%, #f7c6ff 100%);
+      color: #2d3a50;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .game-box {
+      width: 100%;
+      max-width: 900px;
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(45, 58, 80, 0.18);
+      overflow: hidden;
+    }
+
+    header {
+      background: #2d8cff;
+      color: white;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-weight: 700;
+    }
+
+    main {
+      padding: 32px 24px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .level-card {
+      border: 2px dashed #2d8cff;
+      border-radius: 18px;
+      padding: 24px;
+      background: #f6fbff;
+    }
+
+    .level-card h2 {
+      margin-top: 0;
+    }
+
+    .question {
+      font-size: 1.3rem;
+      margin-bottom: 18px;
+    }
+
+    .answers {
+      display: grid;
+      gap: 12px;
+    }
+
+    button.answer,
+    button.control {
+      border: none;
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    button.answer {
+      background: #ffdd57;
+      color: #2d3a50;
+      box-shadow: 0 8px 0 rgb(255 218 87 / 20%);
+    }
+
+    button.answer:hover {
+      transform: translateY(-2px);
+    }
+
+    button.control {
+      background: #2d8cff;
+      color: white;
+      width: fit-content;
+      box-shadow: 0 12px 24px rgba(45, 140, 255, 0.2);
+    }
+
+    .message {
+      min-height: 2.5rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #0c6b35;
+    }
+
+    .level-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .level-badge {
+      padding: 10px 12px;
+      border-radius: 14px;
+      text-align: center;
+      font-weight: 700;
+      color: #2d3a50;
+      background: #d8ebff;
+    }
+
+    .level-badge.active {
+      background: #2d8cff;
+      color: white;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-box">
+    <header>
+      <h1>Super Kids 10-Level Game</h1>
+      <div class="stats">
+        <div class="stat">Time left: <span id="timer">60:00</span></div>
+        <div class="stat">Score: <span id="score">0</span></div>
+        <div class="stat">Level: <span id="level">1</span>/10</div>
+      </div>
+    </header>
+
+    <main>
+      <section class="level-card">
+        <h2 id="level-title">Level 1: Count the stars</h2>
+        <p class="question" id="question">How many stars are shown?</p>
+        <div class="answers" id="answers"></div>
+        <p class="message" id="message"></p>
+        <button class="control" id="nextButton" disabled>Next Level</button>
+      </section>
+
+      <section class="level-card">
+        <h2>Levels</h2>
+        <div class="level-list" id="levelList"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const levels = [
+      {
+        title: 'Count the stars',
+        question: 'How many stars are shown?',
+        answers: ['3', '5', '7', '9'],
+        correct: '7'
+      },
+      {
+        title: 'Find the color',
+        question: 'Which answer is blue?',
+        answers: ['Apple', 'Sky', 'Banana', 'Grass'],
+        correct: 'Sky'
+      },
+      {
+        title: 'Animal family',
+        question: 'Which animal can fly?',
+        answers: ['Fish', 'Bird', 'Lion', 'Horse'],
+        correct: 'Bird'
+      },
+      {
+        title: 'Number match',
+        question: 'What is 2 + 3?',
+        answers: ['4', '5', '6', '7'],
+        correct: '5'
+      },
+      {
+        title: 'Shape guess',
+        question: 'Which shape has 3 sides?',
+        answers: ['Square', 'Triangle', 'Circle', 'Rectangle'],
+        correct: 'Triangle'
+      },
+      {
+        title: 'Letter game',
+        question: 'Which word starts with A?',
+        answers: ['Sun', 'Apple', 'Moon', 'Egg'],
+        correct: 'Apple'
+      },
+      {
+        title: 'Count the balls',
+        question: 'How many balls are there?',
+        answers: ['4', '6', '5', '3'],
+        correct: '5'
+      },
+      {
+        title: 'Pattern play',
+        question: 'What comes next: red, blue, red, blue, ...?',
+        answers: ['Red', 'Green', 'Blue', 'Yellow'],
+        correct: 'Red'
+      },
+      {
+        title: 'Match the pair',
+        question: 'Which pair is the same?',
+        answers: ['Cat - Dog', 'Cat - Cat', 'Bird - Fish', 'Sun - Moon'],
+        correct: 'Cat - Cat'
+      },
+      {
+        title: 'Quick quiz',
+        question: 'Which of these is a fruit?',
+        answers: ['Carrot', 'Banana', 'Bread', 'Cheese'],
+        correct: 'Banana'
+      }
+    ];
+
+    let currentLevel = 0;
+    let score = 0;
+    let timeLeft = 60 * 60;
+    const timerEl = document.getElementById('timer');
+    const scoreEl = document.getElementById('score');
+    const levelEl = document.getElementById('level');
+    const levelTitleEl = document.getElementById('level-title');
+    const questionEl = document.getElementById('question');
+    const answersEl = document.getElementById('answers');
+    const messageEl = document.getElementById('message');
+    const nextButton = document.getElementById('nextButton');
+    const levelListEl = document.getElementById('levelList');
+
+    function startTimer() {
+      const interval = setInterval(() => {
+        if (timeLeft <= 0) {
+          clearInterval(interval);
+          finishGame('Time is up! Great job playing.');
+          return;
+        }
+        timeLeft -= 1;
+        const minutes = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+        const seconds = String(timeLeft % 60).padStart(2, '0');
+        timerEl.textContent = `${minutes}:${seconds}`;
+      }, 1000);
+    }
+
+    function renderLevelButtons() {
+      levels.forEach((_, index) => {
+        const badge = document.createElement('div');
+        badge.className = 'level-badge' + (index === currentLevel ? ' active' : '');
+        badge.textContent = index + 1;
+        levelListEl.appendChild(badge);
+      });
+    }
+
+    function updateLevelBadges() {
+      const badges = levelListEl.children;
+      for (let i = 0; i < badges.length; i += 1) {
+        badges[i].className = 'level-badge' + (i === currentLevel ? ' active' : '');
+      }
+    }
+
+    function loadLevel() {
+      const level = levels[currentLevel];
+      levelTitleEl.textContent = `Level ${currentLevel + 1}: ${level.title}`;
+      questionEl.textContent = level.question;
+      answersEl.innerHTML = '';
+      messageEl.textContent = '';
+      nextButton.disabled = true;
+      levelEl.textContent = currentLevel + 1;
+
+      const choices = [...level.answers].sort(() => Math.random() - 0.5);
+      choices.forEach((answerText) => {
+        const button = document.createElement('button');
+        button.className = 'answer';
+        button.textContent = answerText;
+        button.addEventListener('click', () => handleAnswer(answerText, level.correct, button));
+        answersEl.appendChild(button);
+      });
+
+      updateLevelBadges();
+    }
+
+    function handleAnswer(answer, correctAnswer, button) {
+      if (answer === correctAnswer) {
+        score += 10;
+        scoreEl.textContent = score;
+        messageEl.textContent = 'Great job! 🎉 Click Next Level to continue.';
+        messageEl.style.color = '#0c6b35';
+        nextButton.disabled = false;
+      } else {
+        messageEl.textContent = 'Try again! You can do it. 😊';
+        messageEl.style.color = '#b72f2f';
+      }
+      const answerButtons = answersEl.querySelectorAll('button');
+      answerButtons.forEach((btn) => (btn.disabled = true));
+      if (answer === correctAnswer) {
+        button.style.background = '#60d67e';
+      } else {
+        button.style.background = '#ff7a7a';
+      }
+    }
+
+    function nextLevel() {
+      if (currentLevel < levels.length - 1) {
+        currentLevel += 1;
+        loadLevel();
+      } else {
+        finishGame('Amazing! You finished all 10 levels!');
+      }
+    }
+
+    function finishGame(message) {
+      levelTitleEl.textContent = 'Game Complete';
+      questionEl.textContent = message;
+      answersEl.innerHTML = '';
+      nextButton.disabled = true;
+      messageEl.textContent = `Final score: ${score}. Great work!`;
+      messageEl.style.color = '#2d3a50';
+    }
+
+    nextButton.addEventListener('click', nextLevel);
+
+    renderLevelButtons();
+    loadLevel();
+    startTimer();
+  </script>
+</body>
+</html>
